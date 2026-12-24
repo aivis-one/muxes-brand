@@ -1,0 +1,15 @@
+{
+  "color": {
+    "$type": "color",
+    "brand": {
+      "primary": {
+        "$value": "#6750a4",
+        "$description": "The brand's own color: the heading and the accent."
+      },
+      "on-primary": { "$value": "#ffffff" }
+    },
+    "surface": { "$value": "#fafafa" },
+    "text": { "$value": "#1c1b1f" },
+    "link": { "$value": "{color.brand.primary}" }
+  }
+}

@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# A newer push cancels the older run of the same branch or pull request,
+# never of main: the button of the release reads the CI of its head.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+env:
+  # inzoddwetrust/primer-blank: its frontend/nginx/package.js is what checks a
+  # package on a server (ci/check.mjs).
+  ENGINE_COMMIT: 90fb12e6a9d2caffe610de7a992d3eaabb34e76b
+
+jobs:
+  check:
+    name: The packages of the brand
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: The module that checks a package, at its pinned commit
+        run: |
+          git clone https://github.com/inzoddwetrust/primer-blank.git "$RUNNER_TEMP/engine"
+          git -C "$RUNNER_TEMP/engine" checkout --detach "$ENGINE_COMMIT"
+          test "$(git -C "$RUNNER_TEMP/engine" rev-parse HEAD)" = "$ENGINE_COMMIT"
+      - name: Selftest of the check
+        run: node ci/check.mjs "$RUNNER_TEMP/engine/frontend/nginx/package.js" --selftest
+      - name: The skin and the texts
+        run: node ci/check.mjs "$RUNNER_TEMP/engine/frontend/nginx/package.js"
+      - name: Selftest of the button
+        run: python .github/release.py --selftest

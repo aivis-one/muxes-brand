@@ -1,0 +1,16 @@
+{
+  "font": {
+    "family": {
+      "base": { "$type": "fontFamily", "$value": ["system-ui", "sans-serif"] }
+    },
+    "size": {
+      "$type": "dimension",
+      "base": { "$value": "16px" },
+      "heading": { "$value": "2rem" }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "heading": { "$value": 600 }
+    }
+  }
+}
