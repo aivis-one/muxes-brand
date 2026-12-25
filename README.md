@@ -31,9 +31,10 @@
 
 ## Как поправить сообщение бота
 
-Что бот пишет гостям -- в файле [`texts/comms/ru.yaml`](texts/comms/ru.yaml). Перед каждым сообщением сказано,
-когда оно приходит. Правьте только текст в кавычках справа: `title` -- первая строка сообщения, `body` --
-остальное. Отступы слева и слова перед двоеточием должны остаться прежними.
+Что бот пишет гостям и хозяину -- в файле [`texts/comms/ru.yaml`](texts/comms/ru.yaml). Перед каждым
+сообщением сказано, когда оно приходит. Правьте только текст в кавычках справа: `title` -- первая строка
+сообщения, `body` -- остальное, `buttons` -- надписи на кнопках, до 32 знаков. Отступы слева и слова перед
+двоеточием должны остаться прежними.
 
 ## Как выпустить
 
@@ -54,10 +55,10 @@
 skin/primer-package.yaml      schema: 1, contract: "1.0"
 skin/tokens/*.tokens.json     colors, fonts and sizes: W3C DTCG tokens
 skin/assets/logo.svg          the logo
-texts/primer-package.yaml     schema: 1, contract: "2.1"
+texts/primer-package.yaml     schema: 1, contract: "2.2"
 texts/ui/ru.json              every text of the product: {"key": "text"}
 texts/mc/ru.txt               the phrases of the fly that leads the party
-texts/comms/ru.yaml           what the bot writes to the guests
+texts/comms/ru.yaml           what the bot writes to the guests and to the host
 ci/texts.json                 the languages, the keys and the placeholders of each
 ci/package.js                 the module that checks a package on a server
 ```
@@ -71,7 +72,7 @@ ci/package.js                 the module that checks a package on a server
   the product. A key that begins with `//` is a note and goes nowhere. The phrases tell
   their own form. The letters of the bot are templates of `comms`, the service that sends
   them, in the one form `ci/package.js` tells: each of `letters` of `ci/texts.json`, with its
-  placeholders, must be here.
+  placeholders and the `buttons` it has there, must be here.
 
 A package is data: a script, HTML, a link out of an SVG or an executable file is
 refused. A server warns of a brand that is refused and puts it on all the same, so the

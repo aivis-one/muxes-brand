@@ -122,25 +122,30 @@ const TEXT_KEY = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$/
 // A note for whoever writes the texts: JSON has no comments.
 const NOTE_KEY = /^\/\//
 const PLACEHOLDER = /\{[^{}]*\}/g
-// The sections of the phrases, and what may stand in one: the track that sounds, the next.
+// The sections of the phrases, and what may stand in one: the track that sounds, the next,
+// the guest who asked for the one that sounds.
 const SECTIONS = {
   track: ['{track}'],
+  order: ['{track}', '{guest}'],
   between: ['{track}', '{next}'],
   near: ['{track}', '{next}'],
   after: ['{track}', '{next}'],
 }
 const MARKS = ['bold', 'winter', 'drink', 'spare']
 const PHRASE_MAX_CHARS = 120
-// So many of them a name may take.
+// So many of them a name of a track may take, and that of a guest.
 const NAME_MAX_CHARS = 50
+const GUEST_MAX_CHARS = 20
+// The label of a button.
+const BUTTON_MAX_CHARS = 32
 // The signs that show nothing: of control, of direction, of no width.
 const UNSEEN = /[\u0000-\u001f\u007f-\u009f\u00ad\u200b-\u200f\u2028-\u202e\u2060-\u2064\ufeff]/
 const LETTER = /[A-Za-z\u00c0-\u024f\u0370-\u052f]/
 // A string of a JSON text, and whether it is a key.
 const JSON_STRING = /"((?:[^"\\]|\\.)*)"\s*(:?)/g
-// A title or a body of what the bot writes, the text a whole string of JSON.
+// A title, a body or a button of what the bot writes, the text a whole string of JSON.
 const LETTER_LINE =
-  /^ {4}(title|body): ("(?:[^"\\\u0000-\u001f]|\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4}))*")\s*$/
+  /^ {4}(title|body|buttons\.[a-z0-9_]+): ("(?:[^"\\\u0000-\u001f]|\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4}))*")\s*$/
 const MARKUP = /<[A-Za-z/!?]/
 const CONTROL = /[\u0000-\u0008\u000b-\u001f\u007f]/
 
@@ -658,7 +663,11 @@ function phraseProblem(line, section) {
   if (!LETTER.test(words)) {
     return 'has no word'
   }
-  if (words.length + given.length * NAME_MAX_CHARS > PHRASE_MAX_CHARS) {
+  if (section === 'order' && given.indexOf('{guest}') < 0) {
+    return 'has no {guest}'
+  }
+  const names = given.map((each) => (each === '{guest}' ? GUEST_MAX_CHARS : NAME_MAX_CHARS))
+  if (names.reduce((sum, each) => sum + each, words.length) > PHRASE_MAX_CHARS) {
     return `longer than ${PHRASE_MAX_CHARS} characters`
   }
   return ''
@@ -760,10 +769,14 @@ function checkPhrases(dir, file, problems) {
 //     telegram:
 //       title: "..."
 //       body: "..."
+//       buttons.yes: "..."
+//
+// ``buttons`` -- the names of those each letter has; a label is plain and has no
+// placeholder.
 //
 // YAML has more ways to say the same; a file somebody edits by hand has this one, so a
 // slip is named by its line. The letter is sent as HTML: its signs are not for a text.
-function checkLetters(dir, file, letters, problems) {
+function checkLetters(dir, file, letters, buttons, problems) {
   const path = `${dir}/${file}`
   if (fs.statSync(path).size > JSON_MAX_BYTES) {
     report(problems, file, '', `larger than ${JSON_MAX_BYTES} bytes`)
@@ -786,7 +799,7 @@ function checkLetters(dir, file, letters, problems) {
         if (found[type] !== undefined) {
           report(problems, file, where, 'is there twice')
         }
-        found[type] = { where: where, title: '', body: '' }
+        found[type] = { where: where }
         return
       }
       if (type !== '' && !inside && /^ {2}telegram:\s*$/.test(line)) {
@@ -799,18 +812,21 @@ function checkLetters(dir, file, letters, problems) {
         return
       }
       const text = JSON.parse(field[2])
-      if (found[type][field[1]] !== '') {
+      const most = field[1].indexOf('buttons.') === 0 ? BUTTON_MAX_CHARS : TEXT_MAX_CHARS
+      if (found[type][field[1]] !== undefined) {
         report(problems, file, where, 'is there twice')
       } else if (text.trim() === '') {
         report(problems, file, where, 'is empty')
-      } else if (text.length > TEXT_MAX_CHARS) {
-        report(problems, file, where, `longer than ${TEXT_MAX_CHARS} characters`)
+      } else if (text.length > most) {
+        report(problems, file, where, `longer than ${most} characters`)
       } else if (/[<>&]/.test(text)) {
         report(problems, file, where, 'has a sign of markup')
       } else if (CONTROL.test(text)) {
         report(problems, file, where, 'has a control character')
       } else if (/[{}]/.test(text.replace(PLACEHOLDER, ''))) {
         report(problems, file, where, 'has a brace without its pair')
+      } else if (most === BUTTON_MAX_CHARS && placeholders(text).length > 0) {
+        report(problems, file, where, `${placeholders(text)[0]} is nothing here`)
       }
       found[type][field[1]] = text || ' '
     })
@@ -820,13 +836,20 @@ function checkLetters(dir, file, letters, problems) {
       report(problems, file, name, 'is missing')
       return
     }
-    ;['title', 'body'].forEach((part) => {
-      if (letter[part] === '') {
+    const labels = (buttons[name] || []).map((each) => `buttons.${each}`)
+    const parts = ['title', 'body'].concat(labels)
+    parts.forEach((part) => {
+      if (letter[part] === undefined) {
         report(problems, file, letter.where, `has no line ${part}`)
       }
     })
+    Object.keys(letter).forEach((part) => {
+      if (part !== 'where' && parts.indexOf(part) < 0) {
+        report(problems, file, letter.where, `line ${part} is nothing here`)
+      }
+    })
     const wanted = letters[name].map((each) => `{${each}}`)
-    const given = placeholders(letter.title + letter.body)
+    const given = placeholders((letter.title || '') + (letter.body || ''))
     wanted.forEach((each) => {
       if (given.indexOf(each) < 0) {
         report(problems, file, letter.where, `has no ${each}`)
@@ -865,7 +888,7 @@ function checkTexts(dir, rules) {
         return
       }
       if (LETTERS_FILE.test(file)) {
-        checkLetters(dir, file, wanted.letters, problems)
+        checkLetters(dir, file, wanted.letters, wanted.buttons, problems)
         return
       }
       if (PHRASES_FILE.test(file)) {

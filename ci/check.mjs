@@ -51,12 +51,13 @@ const SAID = [
     () => 'строка сбита. Проверьте кавычки, отступ слева и то, что слово перед двоеточием прежнее',
   ],
   [/^has no line (\S+)$/, (name) => `в этом сообщении нет строки ${name}`],
+  [/^line (\S+) is nothing here$/, (name) => `строки ${name} в этом сообщении не бывает. Уберите её`],
   [/^has a sign of markup$/, () => 'знаков < > & в сообщении бота нельзя'],
   [/^has no word$/, () => 'во фразе нет ни одного слова'],
   [/^not a string$/, () => 'надпись должна стоять в кавычках'],
   [/^has no (\{.*\})$/, (hole) => `потеряна подстановка ${hole}. Верните её вместе со скобками`],
   [/^(\{.*\}) is nothing here$/, (hole) => `подстановки ${hole} здесь не бывает. Уберите её`],
-  [/^longer than 120 characters$/, () => 'длиннее 120 знаков, если считать название трека за 50'],
+  [/^longer than 120 characters$/, () => 'длиннее 120 знаков, если считать название трека за 50, а имя гостя за 20'],
   [/^longer than (\d+) characters$/, (most) => `длиннее ${most} знаков`],
   [/^has markup/, () => 'похоже на разметку: знак < нельзя ставить перед буквой'],
   [/^has a control character$/, () => 'есть невидимый служебный знак. Наберите надпись заново'],
@@ -172,6 +173,7 @@ const text = (name, value) =>
   )
 // The first lines of the phrases, before all that is there.
 const phrase = (line) => edit(PHRASES, (all) => `[near]\n${line}\n${all}`)
+const order = (line) => edit(PHRASES, (all) => `[order]\n${line}\n${all}`)
 // Where in the letters ``what`` stands.
 const at = (what) => {
   const lines = fs.readFileSync(path.join(ROOT, LETTERS), 'utf8').split('\n')
@@ -225,7 +227,7 @@ const DEFECTS = {
     'texts/primer-package.yaml: файла нет',
   ],
   'another contract': [
-    edit('texts/primer-package.yaml', (text) => text.replace('2.1', '1.0')),
+    edit('texts/primer-package.yaml', (text) => text.replace('2.2', '1.0')),
     'texts/primer-package.yaml: «contract»: версия 1, а нужна 2',
   ],
   'a language of nobody': [
@@ -282,7 +284,15 @@ const DEFECTS = {
   'a brace alone': [phrase('Это {track.'), 'texts/mc/ru.txt, строка 2: у фигурной скобки нет пары'],
   'a long phrase': [
     phrase('а'.repeat(71) + '{track}'),
-    'texts/mc/ru.txt, строка 2: длиннее 120 знаков, если считать название трека за 50',
+    'texts/mc/ru.txt, строка 2: длиннее 120 знаков, если считать название трека за 50, а имя гостя за 20',
+  ],
+  'an order of nobody': [
+    order('Это {track}.'),
+    'texts/mc/ru.txt, строка 2: потеряна подстановка {guest}. Верните её вместе со скобками',
+  ],
+  'a long order': [
+    order('а'.repeat(51) + '{guest}{track}'),
+    'texts/mc/ru.txt, строка 2: длиннее 120 знаков, если считать название трека за 50, а имя гостя за 20',
   ],
   'a phrase with no word': [
     phrase('...'),
@@ -308,6 +318,22 @@ const DEFECTS = {
   'markup in a letter': [
     letter('Это не трек.', '<b>Это</b> не трек.'),
     `${at('Это не трек.')}: знаков < > & в сообщении бота нельзя`,
+  ],
+  'a button gone': [
+    letter('    buttons.no: "Нет"\n', ''),
+    `${at('ask.new:')}: в этом сообщении нет строки buttons.no`,
+  ],
+  'a button nobody asked for': [
+    letter('body: "Гостю отвечу вежливо."', 'body: "x"\n    buttons.yes: "Да"'),
+    `${at('ask.declined:')}: строки buttons.yes в этом сообщении не бывает. Уберите её`,
+  ],
+  'a button with a name in it': [
+    letter('buttons.no: "Нет"', 'buttons.no: "Нет {track}"'),
+    `${at('buttons.no:')}: подстановки {track} здесь не бывает. Уберите её`,
+  ],
+  'too long a button': [
+    letter('buttons.no: "Нет"', `buttons.no: "${'а'.repeat(33)}"`),
+    `${at('buttons.no:')}: длиннее 32 знаков`,
   ],
   'an empty letter': [letter('Это не трек.', ' '), `${at('Это не трек.')}: надпись пустая`],
   'a section with no phrase': [
