@@ -141,6 +141,7 @@
     "file_no_disk": [],
     "file_failed": [],
     "screen_start": [],
+    "screen_code": [],
     "screen_now": [],
     "screen_next": [],
     "screen_full": [],
@@ -160,6 +161,13 @@
     "screen_take_back_yes": [],
     "screen_taken_back": [],
     "screen_failed": [],
+    "guests": [],
+    "guests_hint": [],
+    "guests_code": [],
+    "guests_code_ask": [],
+    "guests_code_yes": [],
+    "guests_code_changed": [],
+    "guests_code_failed": [],
     "screen_elsewhere": [],
     "screen_here": [],
     "screen_revoked": [],
@@ -180,5 +188,18 @@
     "city_vladivostok": [],
     "city_magadan": [],
     "city_kamchatka": []
+  },
+  "letters": {
+    "guest.welcome": ["party", "name", "most"],
+    "guest.welcome_nameless": ["party", "most"],
+    "guest.no_party": [],
+    "offer.taken": ["track"],
+    "offer.taken_early": ["track"],
+    "offer.same": [],
+    "offer.too_many": ["most"],
+    "offer.too_large": ["most"],
+    "offer.not_music": [],
+    "offer.over": ["party"],
+    "offer.deleted": []
   }
 }

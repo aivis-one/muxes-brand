@@ -46,6 +46,12 @@ const SAID = [
   [/^\[untitled\] has one line$/, () => 'в разделе [untitled] -- только одна строка'],
   [/^a word alone/, () => 'здесь нужны просто слова, без скобок и знаков'],
   [/^has a brace without its pair$/, () => 'у фигурной скобки нет пары'],
+  [
+    /^is no line of a letter$/,
+    () => 'строка сбита. Проверьте кавычки, отступ слева и то, что слово перед двоеточием прежнее',
+  ],
+  [/^has no line (\S+)$/, (name) => `в этом сообщении нет строки ${name}`],
+  [/^has a sign of markup$/, () => 'знаков < > & в сообщении бота нельзя'],
   [/^has no word$/, () => 'во фразе нет ни одного слова'],
   [/^not a string$/, () => 'надпись должна стоять в кавычках'],
   [/^has no (\{.*\})$/, (hole) => `потеряна подстановка ${hole}. Верните её вместе со скобками`],
@@ -156,6 +162,7 @@ const LOGO = 'skin/assets/logo.svg'
 const COLORS = 'skin/tokens/color.tokens.json'
 const TEXTS = 'texts/ui/ru.json'
 const PHRASES = 'texts/mc/ru.txt'
+const LETTERS = 'texts/comms/ru.yaml'
 const inLogo = (tag) => edit(LOGO, (text) => text.replace('</svg>', `${tag}</svg>`))
 
 // ``value`` as the text of ``name``, written as a person writes it.
@@ -165,6 +172,13 @@ const text = (name, value) =>
   )
 // The first lines of the phrases, before all that is there.
 const phrase = (line) => edit(PHRASES, (all) => `[near]\n${line}\n${all}`)
+// Where in the letters ``what`` stands.
+const at = (what) => {
+  const lines = fs.readFileSync(path.join(ROOT, LETTERS), 'utf8').split('\n')
+  return `${LETTERS}, строка ${lines.findIndex((line) => line.includes(what)) + 1}`
+}
+// The line of the letters that has ``before``, with ``after`` in its place.
+const letter = (before, after) => edit(LETTERS, (all) => all.replace(before, after))
 const lost = edit(TEXTS, (all) => all.replace(/^( {2}"\w+": ".*)\{\w+\}/m, '$1'))
 
 // name -> [what is planted, the whole of what the check must say of it]
@@ -211,7 +225,7 @@ const DEFECTS = {
     'texts/primer-package.yaml: файла нет',
   ],
   'another contract': [
-    edit('texts/primer-package.yaml', (text) => text.replace('2.0', '1.0')),
+    edit('texts/primer-package.yaml', (text) => text.replace('2.1', '1.0')),
     'texts/primer-package.yaml: «contract»: версия 1, а нужна 2',
   ],
   'a language of nobody': [
@@ -274,6 +288,28 @@ const DEFECTS = {
     phrase('...'),
     'texts/mc/ru.txt, строка 2: во фразе нет ни одного слова',
   ],
+  'no letters': [remove(LETTERS), 'texts/comms/ru.yaml: файла нет'],
+  'a letter gone': [
+    letter('offer.same:', 'offer.sam:'),
+    'texts/comms/ru.yaml: «offer.same»: нет этой надписи. Верните строку с этим именем',
+  ],
+  'a quote inside a letter': [
+    letter('Это не трек.', 'Это "не" трек.'),
+    `${at('Это не трек.')}: строка сбита. Проверьте кавычки, отступ слева и то, что слово перед двоеточием прежнее\n${at('offer.not_music:')}: в этом сообщении нет строки title`,
+  ],
+  'a letter without its name': [
+    letter('«{party}» кончилась', 'кончилась'),
+    `${at('offer.over:')}: потеряна подстановка {party}. Верните её вместе со скобками`,
+  ],
+  'a name a letter has not': [
+    letter('Это не трек.', 'Это не {track}.'),
+    `${at('offer.not_music:')}: подстановки {track} здесь не бывает. Уберите её`,
+  ],
+  'markup in a letter': [
+    letter('Это не трек.', '<b>Это</b> не трек.'),
+    `${at('Это не трек.')}: знаков < > & в сообщении бота нельзя`,
+  ],
+  'an empty letter': [letter('Это не трек.', ' '), `${at('Это не трек.')}: надпись пустая`],
   'a section with no phrase': [
     edit(PHRASES, (all) => all.replaceAll(/^\[after[^\]]*\]\n[^[]*/gm, '')),
     'texts/mc/ru.txt: в разделе [after] нет ни одной фразы\ntexts/mc/ru.txt: в разделе [after spare] нет ни одной фразы',
