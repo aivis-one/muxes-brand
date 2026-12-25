@@ -230,7 +230,7 @@ const DEFECTS = {
     'texts/primer-package.yaml: файла нет',
   ],
   'another contract': [
-    edit('texts/primer-package.yaml', (text) => text.replace('2.3', '1.0')),
+    edit('texts/primer-package.yaml', (text) => text.replace('2.4', '1.0')),
     'texts/primer-package.yaml: «contract»: версия 1, а нужна 2',
   ],
   'a language of nobody': [

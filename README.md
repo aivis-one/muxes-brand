@@ -62,7 +62,7 @@
 skin/primer-package.yaml      schema: 1, contract: "1.0"
 skin/tokens/*.tokens.json     colors, fonts and sizes: W3C DTCG tokens
 skin/assets/logo.svg          the logo
-texts/primer-package.yaml     schema: 1, contract: "2.3"
+texts/primer-package.yaml     schema: 1, contract: "2.4"
 texts/ui/ru.json              every text of the product: {"key": "text"}
 texts/mc/ru.txt               the phrases of the fly that leads the party
 texts/mc/ru.md                the book of her role: what a language model is told of her
