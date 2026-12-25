@@ -1,41 +1,79 @@
 # muxes-brand
 
-The brand of Muxes: its name and its look, as data. The core of the product is
-neutral; a server puts this brand over it, both parts at one tag, and a new
-version of the brand needs no new build of the core.
+Имя, вид и все слова Muxes. Здесь их правят, и больше нигде.
+
+## Как поправить надпись
+
+1. Откройте [`texts/ui/ru.json`](texts/ui/ru.json) и нажмите карандаш.
+2. Найдите надпись поиском по странице. Надписи стоят по разделам: строка с `//` говорит, где их видно.
+3. Поменяйте текст в кавычках **справа**. Имя слева не трогайте: по нему сервис находит надпись.
+4. Нажмите **Commit changes**.
+5. Откройте вкладку **Actions**. Через минуту у вашей правки появится зелёная галочка. Красный крестик --
+   нажмите на него: там по-русски написано, в какой строке ошибка.
+
+Что помнить:
+
+- `{count}` и другие слова в фигурных скобках сервис заменяет числом или датой. Их можно переставить, но не
+  удалить и не переименовать.
+- Кавычки внутри надписи -- «ёлочки». Прямая `"` закончит надпись раньше времени.
+- В конце каждой строки, кроме последней, стоит запятая.
+- Надпись -- не длиннее 500 знаков.
+
+## Как поправить фразу ведущей
+
+Фразы мухи-ведущей -- в файле [`texts/mc/ru.txt`](texts/mc/ru.txt), одна в строке. Правят их так же, карандашом.
+Как устроены разделы и какой у мухи характер, написано в начале самого файла. Коротко:
+
+- новая фраза -- новая строка в подходящем разделе;
+- лишнюю строку можно просто удалить, но пустым раздел оставлять нельзя;
+- фразы про алкоголь стоят в разделах с пометкой `drink`. Чтобы они не звучали, допишите в конец файла
+  строку `[without drink]`.
+
+## Как выпустить
+
+1. **Actions** -> слева **release** -> **Run workflow**.
+2. В поле впишите новый номер, на единицу больше прежнего: после `0.2.0` -- `0.2.1`. Прежние номера --
+   в **Releases**.
+3. **Run workflow**. Пока последняя правка не проверена или в ней ошибка, кнопка откажет.
+4. В Панели на странице сервера поставьте новый номер у `skin` и у `texts` и нажмите **Apply**.
+5. Обновите страницу сервиса: надпись новая.
+
+Добавить или убрать надпись можно только вместе с самим сервисом: скажите об этом тому, кто его пишет.
+
+---
+
+## For those who write the code
 
 ```
 skin/primer-package.yaml      schema: 1, contract: "1.0"
 skin/tokens/*.tokens.json     colors, fonts and sizes: W3C DTCG tokens
 skin/assets/logo.svg          the logo
-texts/primer-package.yaml     schema: 1, contract: "1.0"
-texts/ui/ru.json              the texts: {"key": "text"}
+texts/primer-package.yaml     schema: 1, contract: "2.0"
+texts/ui/ru.json              every text of the product: {"key": "text"}
+texts/mc/ru.txt               the phrases of the fly that leads the party
+ci/texts.json                 the languages, the keys and the placeholders of each
+ci/package.js                 the module that checks a package on a server
 ```
 
 - **skin** -- each token becomes a CSS custom property of the page:
   `color.brand.primary` is `--color-brand-primary`. `color.brand.primary`,
   `color.surface`, `color.text`, `font.family.base` and `assets/logo.svg` are
   required. The look is neutral for now.
-- **texts** -- `title` is the name of the product, on the page and in the
-  browser's tab. A text that is not here is the core's own. The product speaks
-  Russian; another language is refused.
+- **texts** -- the product has no texts of its own, so each key of `ci/texts.json`
+  must be here. A key that is not in that file is no problem: the brand goes out before
+  the product. A key that begins with `//` is a note and goes nowhere. The phrases tell
+  their own form.
 
 A package is data: a script, HTML, a link out of an SVG or an executable file is
-refused.
+refused. A server warns of a brand that is refused and puts it on all the same, so the
+check is made here: `node ci/check.mjs`, and with `--selftest` planted defects must be
+refused. CI runs both on every push.
 
-## Checks
+`ci/package.js` and `ci/texts.json` are copies: the product has the same files, and its CI
+compares them byte for byte.
 
-`node ci/check.mjs <package.js>` checks both packages with the module that checks
-them on a server, `frontend/nginx/package.js` of
-[primer-blank](https://github.com/inzoddwetrust/primer-blank); with `--selftest`
-planted defects must be refused, each for its own reason. CI runs both on every
-push.
-
-## Release
-
-The version is the tag `vX.Y.Z`, and the button alone makes it: Actions ->
-**release** -> **Run workflow** on `main`, the version as `X.Y.Z`. A tag `v*` made
-any other way turns the workflow **tag** red.
+The version is the tag `vX.Y.Z`, one for both packages, and the button alone makes it. A tag
+`v*` made any other way turns the workflow **tag** red.
 
 ## Where it comes from
 
