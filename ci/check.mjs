@@ -43,6 +43,8 @@ const SAID = [
   [/^is in no section$/, () => 'фраза стоит не в разделе'],
   [/^(\[.*) is no section$/, (head) => `${head} -- такого раздела или пометки нет`],
   [/^(\[.*\]) has no phrase$/, (head) => `в разделе ${head} нет ни одной фразы`],
+  [/^(=.*) is no part of the book$/, (head) => `${head} -- такой части в книге нет`],
+  [/^the part ([A-Z]+) is missing$/, (name) => `в книге нет части ${name}, или она пустая`],
   [/^\[untitled\] has one line$/, () => 'в разделе [untitled] -- только одна строка'],
   [/^a word alone/, () => 'здесь нужны просто слова, без скобок и знаков'],
   [/^has a brace without its pair$/, () => 'у фигурной скобки нет пары'],
@@ -163,6 +165,7 @@ const LOGO = 'skin/assets/logo.svg'
 const COLORS = 'skin/tokens/color.tokens.json'
 const TEXTS = 'texts/ui/ru.json'
 const PHRASES = 'texts/mc/ru.txt'
+const BOOK = 'texts/mc/ru.md'
 const LETTERS = 'texts/comms/ru.yaml'
 const inLogo = (tag) => edit(LOGO, (text) => text.replace('</svg>', `${tag}</svg>`))
 
@@ -227,7 +230,7 @@ const DEFECTS = {
     'texts/primer-package.yaml: файла нет',
   ],
   'another contract': [
-    edit('texts/primer-package.yaml', (text) => text.replace('2.2', '1.0')),
+    edit('texts/primer-package.yaml', (text) => text.replace('2.3', '1.0')),
     'texts/primer-package.yaml: «contract»: версия 1, а нужна 2',
   ],
   'a language of nobody': [
@@ -297,6 +300,19 @@ const DEFECTS = {
   'a phrase with no word': [
     phrase('...'),
     'texts/mc/ru.txt, строка 2: во фразе нет ни одного слова',
+  ],
+  'no book': [remove(BOOK), 'texts/mc/ru.md: файла нет'],
+  'a part of the book gone': [
+    edit(BOOK, (all) => all.replace('=== LIGHT ===\n', '')),
+    'texts/mc/ru.md: в книге нет части LIGHT, или она пустая',
+  ],
+  'a part of the book with nothing in it': [
+    edit(BOOK, (all) => all.replace(/(=== HARSH ===\n)[^]*/, '$1\n')),
+    'texts/mc/ru.md: в книге нет части HARSH, или она пустая',
+  ],
+  'a part of the book nobody knows': [
+    edit(BOOK, (all) => `=== CHAT ===\nx\n${all}`),
+    'texts/mc/ru.md, строка 1: === CHAT === -- такой части в книге нет',
   ],
   'no letters': [remove(LETTERS), 'texts/comms/ru.yaml: файла нет'],
   'a letter gone': [

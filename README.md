@@ -27,7 +27,14 @@
 - новая фраза -- новая строка в подходящем разделе;
 - лишнюю строку можно просто удалить, но пустым раздел оставлять нельзя;
 - фразы про алкоголь стоят в разделах с пометкой `drink`. Чтобы они не звучали, допишите в конец файла
-  строку `[without drink]`.
+  строку `[without drink]`. На лёгкой ступени остроты они не звучат и так.
+
+## Как поправить характер ведущей
+
+Часть реплик ведущая придумывает на ходу: их пишет языковая модель. Всё, что модель знает о ней, -- в файле
+[`texts/mc/ru.md`](texts/mc/ru.md): кто она, как шутит, чего не говорит никогда и чем отличаются ступени
+остроты. Правят его так же, карандашом. Строки со знаками равенства (`=== COMMON ===`) менять и удалять нельзя:
+без любой части ведущая будет говорить только готовыми фразами.
 
 ## Как поправить сообщение бота
 
@@ -55,9 +62,10 @@
 skin/primer-package.yaml      schema: 1, contract: "1.0"
 skin/tokens/*.tokens.json     colors, fonts and sizes: W3C DTCG tokens
 skin/assets/logo.svg          the logo
-texts/primer-package.yaml     schema: 1, contract: "2.2"
+texts/primer-package.yaml     schema: 1, contract: "2.3"
 texts/ui/ru.json              every text of the product: {"key": "text"}
 texts/mc/ru.txt               the phrases of the fly that leads the party
+texts/mc/ru.md                the book of her role: what a language model is told of her
 texts/comms/ru.yaml           what the bot writes to the guests and to the host
 ci/texts.json                 the languages, the keys and the placeholders of each
 ci/package.js                 the module that checks a package on a server
@@ -67,12 +75,13 @@ ci/package.js                 the module that checks a package on a server
   `color.brand.primary` is `--color-brand-primary`. `color.brand.primary`,
   `color.surface`, `color.text`, `font.family.base` and `assets/logo.svg` are
   required. The look is neutral for now.
-- **texts** -- the product has no texts of its own, so each key of `ci/texts.json`
-  must be here. A key that is not in that file is no problem: the brand goes out before
-  the product. A key that begins with `//` is a note and goes nowhere. The phrases tell
-  their own form. The letters of the bot are templates of `comms`, the service that sends
-  them, in the one form `ci/package.js` tells: each of `letters` of `ci/texts.json`, with its
-  placeholders and the `buttons` it has there, must be here.
+- **texts** -- the product has no texts of its own, so each key of `ci/texts.json` must be
+  here. A key that is not in that file is no problem: the brand goes out before the product.
+  A key that begins with `//` is a note and goes nowhere. The phrases tell their own form,
+  and so does the book: its parts, all of them, must be here. The letters of the bot are
+  templates of `comms`, the service that sends them, in the one form `ci/package.js` tells:
+  each of `letters` of `ci/texts.json`, with its placeholders and the `buttons` it has
+  there, must be here.
 
 A package is data: a script, HTML, a link out of an SVG or an executable file is
 refused. A server warns of a brand that is refused and puts it on all the same, so the
